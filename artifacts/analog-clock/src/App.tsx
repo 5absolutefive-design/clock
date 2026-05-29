@@ -436,24 +436,26 @@ function ClockType7({ size = 220 }: { size?: number }) {
   return (
     <svg width={sz} height={sz} viewBox={`0 0 ${sz} ${sz}`}>
       <defs>
-        <radialGradient id="glassBg" cx="40%" cy="35%" r="70%">
-          <stop offset="0%" stopColor="rgba(255,255,255,0.28)" />
-          <stop offset="100%" stopColor="rgba(255,255,255,0.08)" />
-        </radialGradient>
-        <linearGradient id="glassHrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-          <stop offset="100%" stopColor="#a0c8ff" stopOpacity="0.8" />
+        <linearGradient id="glassBgSolid" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#7c3aed" />
+          <stop offset="50%" stopColor="#4f46e5" />
+          <stop offset="100%" stopColor="#1d4ed8" />
         </linearGradient>
+        <radialGradient id="glassFace" cx="38%" cy="32%" r="72%">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.06)" />
+        </radialGradient>
         <filter id="glassBlur">
           <feGaussianBlur stdDeviation="1.5" result="b" />
           <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
-      <circle cx={cx} cy={cy} r={r} fill="url(#glassBg)" stroke="rgba(255,255,255,0.4)" strokeWidth={1.5} />
-      <circle cx={cx} cy={cy} r={r * 0.92} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth={0.8} />
+      <circle cx={cx} cy={cy} r={r} fill="url(#glassBgSolid)" />
+      <circle cx={cx} cy={cy} r={r} fill="url(#glassFace)" stroke="rgba(255,255,255,0.35)" strokeWidth={1.5} />
+      <circle cx={cx} cy={cy} r={r * 0.92} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={0.8} />
       {ticks.map((t, i) => (
         <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}
-          stroke={t.maj ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.3)"}
+          stroke={t.maj ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.28)"}
           strokeWidth={t.maj ? 2 : 1} strokeLinecap="round" />
       ))}
       {nums.map(({ n, x, y }) => (
@@ -465,8 +467,8 @@ function ClockType7({ size = 220 }: { size?: number }) {
       <line x1={cx} y1={cy} x2={minTip.x} y2={minTip.y}
         stroke="rgba(255,255,255,0.85)" strokeWidth={2.5} strokeLinecap="round" filter="url(#glassBlur)" />
       <line x1={secTail.x} y1={secTail.y} x2={secTip.x} y2={secTip.y}
-        stroke="#ff6eb0" strokeWidth={1.5} strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r={5} fill="rgba(255,255,255,0.6)" />
+        stroke="#f472b6" strokeWidth={1.8} strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r={5} fill="rgba(255,255,255,0.55)" />
       <circle cx={cx} cy={cy} r={2} fill="white" />
     </svg>
   );
