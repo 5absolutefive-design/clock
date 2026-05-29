@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Analog Clock"
+version = "1.0.0"
+id = "artifacts/analog-clock"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19539
+
+[services.development]
+run = "pnpm --filter @workspace/analog-clock run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/analog-clock", "run", "build" ]
+publicDir = "artifacts/analog-clock/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19539"
+BASE_PATH = "/"
