@@ -255,12 +255,293 @@ function ClockType4({ size = 220 }: { size?: number }) {
   );
 }
 
+// ── TYPE 5: Luxury Gold ───────────────────────────────────────────────────────
+function ClockType5({ size = 220 }: { size?: number }) {
+  const time = useTime(50);
+  const s = time.getSeconds() + time.getMilliseconds() / 1000;
+  const m = time.getMinutes() + s / 60;
+  const h = (time.getHours() % 12) + m / 60;
+  const sz = size, cx = sz / 2, cy = sz / 2, r = sz / 2 - 6;
+
+  function hand(deg: number, len: number) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return { x: cx + len * Math.cos(rad), y: cy + len * Math.sin(rad) };
+  }
+  const hDeg = h * 30, mDeg = m * 6, sDeg = s * 6;
+  const hrTip = hand(hDeg, r * 0.48);
+  const minTip = hand(mDeg, r * 0.68);
+  const secTip = hand(sDeg, r * 0.80);
+  const secTail = hand(sDeg + 180, r * 0.15);
+
+  const romanNums = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+  const numPos = romanNums.map((n, i) => {
+    const a = ((i * 30 - 90) * Math.PI) / 180;
+    return { n, x: cx + r * 0.72 * Math.cos(a), y: cy + r * 0.72 * Math.sin(a) };
+  });
+
+  const ticks = Array.from({ length: 60 }, (_, i) => {
+    const ang = ((i * 6 - 90) * Math.PI) / 180;
+    const maj = i % 5 === 0;
+    return {
+      x1: cx + r * 0.93 * Math.cos(ang), y1: cy + r * 0.93 * Math.sin(ang),
+      x2: cx + (maj ? r * 0.84 : r * 0.88) * Math.cos(ang),
+      y2: cy + (maj ? r * 0.84 : r * 0.88) * Math.sin(ang), maj,
+    };
+  });
+
+  return (
+    <svg width={sz} height={sz} viewBox={`0 0 ${sz} ${sz}`}>
+      <defs>
+        <radialGradient id="goldBg" cx="50%" cy="40%" r="65%">
+          <stop offset="0%" stopColor="#1c1400" />
+          <stop offset="100%" stopColor="#080600" />
+        </radialGradient>
+        <linearGradient id="goldHr" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#f5d060" />
+          <stop offset="100%" stopColor="#c8960c" />
+        </linearGradient>
+        <filter id="goldGlow">
+          <feGaussianBlur stdDeviation="2" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <circle cx={cx} cy={cy} r={r} fill="url(#goldBg)" />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#c8960c" strokeWidth={2} opacity={0.6} />
+      <circle cx={cx} cy={cy} r={r * 0.92} fill="none" stroke="#c8960c" strokeWidth={0.5} opacity={0.3} />
+      {ticks.map((t, i) => (
+        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}
+          stroke="#c8960c" strokeWidth={t.maj ? 1.8 : 0.8} strokeLinecap="round" opacity={t.maj ? 0.9 : 0.4} />
+      ))}
+      {numPos.map(({ n, x, y }) => (
+        <text key={n} x={x} y={y} textAnchor="middle" dominantBaseline="central"
+          fontSize={n === "XII" || n === "III" || n === "VI" || n === "IX" ? 9 : 7}
+          fontWeight="600" fill="#d4a820" fontFamily="Georgia,serif" letterSpacing="0.5">{n}</text>
+      ))}
+      <line x1={cx} y1={cy} x2={hrTip.x} y2={hrTip.y} stroke="url(#goldHr)" strokeWidth={4} strokeLinecap="round" filter="url(#goldGlow)" />
+      <line x1={cx} y1={cy} x2={minTip.x} y2={minTip.y} stroke="url(#goldHr)" strokeWidth={2.5} strokeLinecap="round" filter="url(#goldGlow)" />
+      <line x1={secTail.x} y1={secTail.y} x2={secTip.x} y2={secTip.y} stroke="#cc2200" strokeWidth={1.2} strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r={5} fill="#c8960c" />
+      <circle cx={cx} cy={cy} r={2.5} fill="#1c1400" />
+      <circle cx={cx} cy={cy} r={1} fill="#f5d060" />
+    </svg>
+  );
+}
+
+// ── TYPE 6: Neon Pulse ────────────────────────────────────────────────────────
+function ClockType6({ size = 220 }: { size?: number }) {
+  const time = useTime(50);
+  const s = time.getSeconds() + time.getMilliseconds() / 1000;
+  const m = time.getMinutes() + s / 60;
+  const h = (time.getHours() % 12) + m / 60;
+  const sz = size, cx = sz / 2, cy = sz / 2, r = sz / 2 - 10;
+
+  const sDeg = (s / 60) * 360;
+  const mDeg = (m / 60) * 360;
+  const hDeg = (h / 12) * 360;
+
+  function hand(deg: number, len: number) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return { x: cx + len * Math.cos(rad), y: cy + len * Math.sin(rad) };
+  }
+  const hrTip = hand(hDeg, r * 0.5);
+  const minTip = hand(mDeg, r * 0.7);
+  const secTip = hand(sDeg, r * 0.84);
+  const secTail = hand(sDeg + 180, r * 0.15);
+
+  const ticks = Array.from({ length: 12 }, (_, i) => {
+    const ang = ((i * 30 - 90) * Math.PI) / 180;
+    return {
+      x: cx + r * 0.88 * Math.cos(ang),
+      y: cy + r * 0.88 * Math.sin(ang),
+    };
+  });
+
+  const secArcPath = sDeg > 0.5 ? arcPath(cx, cy, r * 0.95, 0, sDeg) : "";
+
+  return (
+    <svg width={sz} height={sz} viewBox={`0 0 ${sz} ${sz}`}>
+      <defs>
+        <radialGradient id="neonBg" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stopColor="#0d0015" />
+          <stop offset="100%" stopColor="#050008" />
+        </radialGradient>
+        <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#b400ff" />
+          <stop offset="100%" stopColor="#00eeff" />
+        </linearGradient>
+        <filter id="neonGlow">
+          <feGaussianBlur stdDeviation="3.5" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="neonGlow2">
+          <feGaussianBlur stdDeviation="2" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <circle cx={cx} cy={cy} r={sz/2} fill="url(#neonBg)" />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#1a0030" strokeWidth={2} />
+      {secArcPath && (
+        <path d={secArcPath} fill="none" stroke="url(#neonGrad)" strokeWidth={3}
+          strokeLinecap="round" filter="url(#neonGlow)" opacity={0.9} />
+      )}
+      {ticks.map((t, i) => (
+        <circle key={i} cx={t.x} cy={t.y} r={i % 3 === 0 ? 3 : 1.5}
+          fill={i % 3 === 0 ? "#00eeff" : "#6600cc"} filter="url(#neonGlow2)" opacity={i % 3 === 0 ? 1 : 0.7} />
+      ))}
+      <line x1={cx} y1={cy} x2={hrTip.x} y2={hrTip.y} stroke="#ffffff" strokeWidth={4}
+        strokeLinecap="round" filter="url(#neonGlow2)" />
+      <line x1={cx} y1={cy} x2={minTip.x} y2={minTip.y} stroke="#ccccff" strokeWidth={2.5}
+        strokeLinecap="round" filter="url(#neonGlow2)" />
+      <line x1={secTail.x} y1={secTail.y} x2={secTip.x} y2={secTip.y}
+        stroke="#00eeff" strokeWidth={1.5} strokeLinecap="round" filter="url(#neonGlow)" />
+      <circle cx={cx} cy={cy} r={6} fill="#b400ff" filter="url(#neonGlow)" />
+      <circle cx={cx} cy={cy} r={2.5} fill="#fff" />
+    </svg>
+  );
+}
+
+// ── TYPE 7: Glassmorphism ─────────────────────────────────────────────────────
+function ClockType7({ size = 220 }: { size?: number }) {
+  const time = useTime(50);
+  const s = time.getSeconds() + time.getMilliseconds() / 1000;
+  const m = time.getMinutes() + s / 60;
+  const h = (time.getHours() % 12) + m / 60;
+  const sz = size, cx = sz / 2, cy = sz / 2, r = sz / 2 - 10;
+
+  function hand(deg: number, len: number) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return { x: cx + len * Math.cos(rad), y: cy + len * Math.sin(rad) };
+  }
+  const hDeg = h * 30, mDeg = m * 6, sDeg = s * 6;
+  const hrTip = hand(hDeg, r * 0.50);
+  const minTip = hand(mDeg, r * 0.70);
+  const secTip = hand(sDeg, r * 0.82);
+  const secTail = hand(sDeg + 180, r * 0.15);
+
+  const ticks = Array.from({ length: 60 }, (_, i) => {
+    const ang = ((i * 6 - 90) * Math.PI) / 180;
+    const maj = i % 5 === 0;
+    return {
+      x1: cx + r * 0.92 * Math.cos(ang), y1: cy + r * 0.92 * Math.sin(ang),
+      x2: cx + (maj ? r * 0.80 : r * 0.87) * Math.cos(ang),
+      y2: cy + (maj ? r * 0.80 : r * 0.87) * Math.sin(ang), maj,
+    };
+  });
+
+  const nums = [12,3,6,9].map((n, i) => {
+    const a = ((i * 90 - 90) * Math.PI) / 180;
+    return { n, x: cx + r * 0.66 * Math.cos(a), y: cy + r * 0.66 * Math.sin(a) };
+  });
+
+  return (
+    <svg width={sz} height={sz} viewBox={`0 0 ${sz} ${sz}`}>
+      <defs>
+        <radialGradient id="glassBg" cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.28)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0.08)" />
+        </radialGradient>
+        <linearGradient id="glassHrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+          <stop offset="100%" stopColor="#a0c8ff" stopOpacity="0.8" />
+        </linearGradient>
+        <filter id="glassBlur">
+          <feGaussianBlur stdDeviation="1.5" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <circle cx={cx} cy={cy} r={r} fill="url(#glassBg)" stroke="rgba(255,255,255,0.4)" strokeWidth={1.5} />
+      <circle cx={cx} cy={cy} r={r * 0.92} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth={0.8} />
+      {ticks.map((t, i) => (
+        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}
+          stroke={t.maj ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.3)"}
+          strokeWidth={t.maj ? 2 : 1} strokeLinecap="round" />
+      ))}
+      {nums.map(({ n, x, y }) => (
+        <text key={n} x={x} y={y} textAnchor="middle" dominantBaseline="central"
+          fontSize={14} fontWeight="300" fill="rgba(255,255,255,0.9)" fontFamily="Inter,sans-serif">{n}</text>
+      ))}
+      <line x1={cx} y1={cy} x2={hrTip.x} y2={hrTip.y}
+        stroke="rgba(255,255,255,0.95)" strokeWidth={4} strokeLinecap="round" filter="url(#glassBlur)" />
+      <line x1={cx} y1={cy} x2={minTip.x} y2={minTip.y}
+        stroke="rgba(255,255,255,0.85)" strokeWidth={2.5} strokeLinecap="round" filter="url(#glassBlur)" />
+      <line x1={secTail.x} y1={secTail.y} x2={secTip.x} y2={secTip.y}
+        stroke="#ff6eb0" strokeWidth={1.5} strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r={5} fill="rgba(255,255,255,0.6)" />
+      <circle cx={cx} cy={cy} r={2} fill="white" />
+    </svg>
+  );
+}
+
+// ── TYPE 8: Gradient Orbit ────────────────────────────────────────────────────
+function ClockType8({ size = 220 }: { size?: number }) {
+  const time = useTime(50);
+  const s = time.getSeconds() + time.getMilliseconds() / 1000;
+  const m = time.getMinutes() + s / 60;
+  const h = (time.getHours() % 12) + m / 60;
+  const sz = size, cx = sz / 2, cy = sz / 2;
+
+  const hDeg = (h / 12) * 360;
+  const mDeg = (m / 60) * 360;
+  const sDeg = (s / 60) * 360;
+
+  const hrOrbitR = sz / 2 - 12;
+  const minOrbitR = sz / 2 - 26;
+  const secOrbitR = sz / 2 - 40;
+
+  const hrDot  = dotPos(cx, cy, hrOrbitR, hDeg);
+  const minDot = dotPos(cx, cy, minOrbitR, mDeg);
+  const secDot = dotPos(cx, cy, secOrbitR, sDeg);
+
+  const hStr = String(time.getHours()).padStart(2, "0");
+  const mStr = String(time.getMinutes()).padStart(2, "0");
+  const sStr = String(time.getSeconds()).padStart(2, "0");
+
+  return (
+    <svg width={sz} height={sz} viewBox={`0 0 ${sz} ${sz}`}>
+      <defs>
+        <radialGradient id="orbitBg" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stopColor="#0e1628" />
+          <stop offset="100%" stopColor="#060b14" />
+        </radialGradient>
+        <filter id="orbitGlow">
+          <feGaussianBlur stdDeviation="4" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="orbitGlow2">
+          <feGaussianBlur stdDeviation="2" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <circle cx={cx} cy={cy} r={sz/2} fill="url(#orbitBg)" />
+      <circle cx={cx} cy={cy} r={hrOrbitR}  fill="none" stroke="#1a2540" strokeWidth={1.5} strokeDasharray="3 5" />
+      <circle cx={cx} cy={cy} r={minOrbitR} fill="none" stroke="#1a2540" strokeWidth={1.5} strokeDasharray="3 5" />
+      <circle cx={cx} cy={cy} r={secOrbitR} fill="none" stroke="#1a2540" strokeWidth={1.5} strokeDasharray="3 5" />
+      {hDeg > 0.5 && <path d={arcPath(cx,cy,hrOrbitR,0,hDeg)}  fill="none" stroke="#f97316" strokeWidth={2} strokeLinecap="round" filter="url(#orbitGlow2)" opacity={0.6} />}
+      {mDeg > 0.5 && <path d={arcPath(cx,cy,minOrbitR,0,mDeg)} fill="none" stroke="#8b5cf6" strokeWidth={2} strokeLinecap="round" filter="url(#orbitGlow2)" opacity={0.6} />}
+      {sDeg > 0.5 && <path d={arcPath(cx,cy,secOrbitR,0,sDeg)} fill="none" stroke="#06b6d4" strokeWidth={2} strokeLinecap="round" filter="url(#orbitGlow2)" opacity={0.6} />}
+      <circle cx={hrDot.x}  cy={hrDot.y}  r={7}   fill="#f97316" filter="url(#orbitGlow)" />
+      <circle cx={minDot.x} cy={minDot.y} r={5.5}  fill="#8b5cf6" filter="url(#orbitGlow)" />
+      <circle cx={secDot.x} cy={secDot.y} r={4}    fill="#06b6d4" filter="url(#orbitGlow)" />
+      <circle cx={cx} cy={cy} r={sz/2 - 52} fill="#0a1020" stroke="#1e2d4a" strokeWidth={1} />
+      <text x={cx} y={cy - 10} textAnchor="middle" fill="#ffffff" fontSize={22} fontWeight="700" fontFamily="Inter,sans-serif">{hStr}:{mStr}</text>
+      <text x={cx} y={cy + 10} textAnchor="middle" fill="#4a6a9a" fontSize={11} fontFamily="Inter,sans-serif">{sStr}s</text>
+      <text x={cx - 20} y={cy + 24} textAnchor="middle" fill="#f97316" fontSize={8} fontFamily="Inter,sans-serif">HR</text>
+      <text x={cx}      y={cy + 24} textAnchor="middle" fill="#8b5cf6" fontSize={8} fontFamily="Inter,sans-serif">MIN</text>
+      <text x={cx + 20} y={cy + 24} textAnchor="middle" fill="#06b6d4" fontSize={8} fontFamily="Inter,sans-serif">SEC</text>
+    </svg>
+  );
+}
+
 // ── Fullscreen single clock view ──────────────────────────────────────────────
 const CLOCK_META = [
-  { id: 1, label: "Type 1 — Minimal",      bg: "full-bg-light" },
-  { id: 2, label: "Type 2 — Digital Ring", bg: "full-bg-dark" },
-  { id: 3, label: "Type 3 — Arc Rings",    bg: "full-bg-dark" },
-  { id: 4, label: "Type 4 — Sector",       bg: "full-bg-dark" },
+  { id: 1, label: "Type 1 — Minimal",        bg: "full-bg-light" },
+  { id: 2, label: "Type 2 — Digital Ring",   bg: "full-bg-dark" },
+  { id: 3, label: "Type 3 — Arc Rings",      bg: "full-bg-dark" },
+  { id: 4, label: "Type 4 — Sector",         bg: "full-bg-dark" },
+  { id: 5, label: "Type 5 — Luxury Gold",    bg: "full-bg-gold" },
+  { id: 6, label: "Type 6 — Neon Pulse",     bg: "full-bg-neon" },
+  { id: 7, label: "Type 7 — Glassmorphism",  bg: "full-bg-glass" },
+  { id: 8, label: "Type 8 — Gradient Orbit", bg: "full-bg-orbit" },
 ];
 
 function FullscreenClock({ type, onBack }: { type: number; onBack: () => void }) {
@@ -276,6 +557,10 @@ function FullscreenClock({ type, onBack }: { type: number; onBack: () => void })
         {type === 2 && <ClockType2 size={sz} />}
         {type === 3 && <ClockType3 size={sz} />}
         {type === 4 && <ClockType4 size={sz} />}
+        {type === 5 && <ClockType5 size={sz} />}
+        {type === 6 && <ClockType6 size={sz} />}
+        {type === 7 && <div className="glass-outer"><ClockType7 size={sz} /></div>}
+        {type === 8 && <ClockType8 size={sz} />}
       </div>
     </div>
   );
@@ -289,23 +574,29 @@ export default function App() {
     return <FullscreenClock type={selected} onBack={() => setSelected(null)} />;
   }
 
+  const allClocks = [
+    { type: 1, label: "Type 1 — Minimal",        cardClass: "card-light",  inner: <ClockType1 /> },
+    { type: 2, label: "Type 2 — Digital Ring",   cardClass: "card-dark",   inner: <ClockType2 /> },
+    { type: 3, label: "Type 3 — Arc Rings",      cardClass: "card-dark",   inner: <ClockType3 /> },
+    { type: 4, label: "Type 4 — Sector",         cardClass: "card-dark",   inner: <ClockType4 /> },
+    { type: 5, label: "Type 5 — Luxury Gold",    cardClass: "card-gold",   inner: <ClockType5 /> },
+    { type: 6, label: "Type 6 — Neon Pulse",     cardClass: "card-neon",   inner: <ClockType6 /> },
+    { type: 7, label: "Type 7 — Glassmorphism",  cardClass: "card-glass",  inner: <ClockType7 /> },
+    { type: 8, label: "Type 8 — Gradient Orbit", cardClass: "card-orbit",  inner: <ClockType8 /> },
+  ];
+
   return (
     <div className="app-bg">
       <h1 className="page-title">Clock Collection</h1>
       <div className="cards-grid">
-        {[
-          { type: 1, label: "Type 1 — Minimal",      cardClass: "card-light", inner: <ClockType1 /> },
-          { type: 2, label: "Type 2 — Digital Ring", cardClass: "card-dark",  inner: <ClockType2 /> },
-          { type: 3, label: "Type 3 — Arc Rings",    cardClass: "card-dark",  inner: <ClockType3 /> },
-          { type: 4, label: "Type 4 — Sector",       cardClass: "card-dark",  inner: <ClockType4 /> },
-        ].map(({ type, label, cardClass, inner }) => (
+        {allClocks.map(({ type, label, cardClass, inner }) => (
           <div
             key={type}
             className={`card ${cardClass}`}
             onClick={() => setSelected(type)}
             title="Click to expand"
           >
-            <div className={`card-label ${cardClass === "card-dark" ? "light-label" : ""}`}>{label}</div>
+            <div className={`card-label ${cardClass !== "card-light" ? "light-label" : ""}`}>{label}</div>
             {inner}
             <div className="click-hint">Click to expand</div>
           </div>
