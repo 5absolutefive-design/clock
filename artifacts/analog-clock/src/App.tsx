@@ -25,9 +25,6 @@ function dotPos(cx: number, cy: number, r: number, deg: number) {
   return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
 }
 
-function openClock(type: number) {
-  window.open(`${window.location.pathname}?clock=${type}`, "_blank");
-}
 
 // ── TYPE 1: Minimal White Analog ──────────────────────────────────────────────
 function ClockType1({ size = 220 }: { size?: number }) {
@@ -266,12 +263,13 @@ const CLOCK_META = [
   { id: 4, label: "Type 4 — Sector",       bg: "full-bg-dark" },
 ];
 
-function FullscreenClock({ type }: { type: number }) {
+function FullscreenClock({ type, onBack }: { type: number; onBack: () => void }) {
   const meta = CLOCK_META.find(m => m.id === type) ?? CLOCK_META[0];
   const sz = Math.min(window.innerWidth, window.innerHeight) * 0.72;
 
   return (
     <div className={`fullscreen-wrap ${meta.bg}`}>
+      <button className="back-btn" onClick={onBack}>← Back</button>
       <div className="full-label">{meta.label}</div>
       <div className="full-clock">
         {type === 1 && <ClockType1 size={sz} />}
@@ -285,12 +283,10 @@ function FullscreenClock({ type }: { type: number }) {
 
 // ── App Layout ─────────────────────────────────────────────────────────────────
 export default function App() {
-  const params = new URLSearchParams(window.location.search);
-  const clockParam = params.get("clock");
-  const clockType = clockParam ? parseInt(clockParam, 10) : null;
+  const [selected, setSelected] = useState<number | null>(null);
 
-  if (clockType && clockType >= 1 && clockType <= 4) {
-    return <FullscreenClock type={clockType} />;
+  if (selected !== null) {
+    return <FullscreenClock type={selected} onBack={() => setSelected(null)} />;
   }
 
   return (
@@ -306,8 +302,8 @@ export default function App() {
           <div
             key={type}
             className={`card ${cardClass}`}
-            onClick={() => openClock(type)}
-            title="Click to open fullscreen"
+            onClick={() => setSelected(type)}
+            title="Click to expand"
           >
             <div className={`card-label ${cardClass === "card-dark" ? "light-label" : ""}`}>{label}</div>
             {inner}
